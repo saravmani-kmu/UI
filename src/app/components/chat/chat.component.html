@@ -1,0 +1,104 @@
+<div class="chat-container">
+  <!-- Header -->
+  <header class="chat-header">
+    <div class="header-left">
+      <h1>💬 Chat</h1>
+      @if (currentTopic()) {
+        <span class="badge">{{ currentTopic() }}</span>
+      }
+    </div>
+    <div class="header-right">
+      @if (sessionId()) {
+        <span class="session-id" title="{{ sessionId() }}">
+          Session: {{ sessionId()!.substring(0, 8) }}…
+        </span>
+      }
+      <button class="btn btn-ghost" (click)="newSession()">
+        ✨ New Session
+      </button>
+    </div>
+  </header>
+
+  <!-- Messages -->
+  <div class="messages-area" #messagesContainer>
+    @if (messages().length === 0) {
+      <div class="empty-state animate-fade-in-up">
+        <div class="empty-icon">🎓</div>
+        <h2>Hello, Student!</h2>
+        <p>Enter a topic and ask me anything. I'll remember our conversation and build knowledge notes as we chat.</p>
+        <div class="quick-topics">
+          <span class="quick-topic" (click)="topic.set('Programming')">💻 Programming</span>
+          <span class="quick-topic" (click)="topic.set('Mathematics')">📐 Mathematics</span>
+          <span class="quick-topic" (click)="topic.set('Science')">🔬 Science</span>
+          <span class="quick-topic" (click)="topic.set('History')">📜 History</span>
+          <span class="quick-topic" (click)="topic.set('GenAI')">🤖 GenAI</span>
+        </div>
+      </div>
+    }
+
+    @for (msg of messages(); track $index) {
+      <div class="message-row" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+        <div class="message-avatar">
+          @if (msg.role === 'user') {
+            <span>👤</span>
+          } @else {
+            <span>🤖</span>
+          }
+        </div>
+        <div class="message-bubble" [class.user-bubble]="msg.role === 'user'" [class.assistant-bubble]="msg.role === 'assistant'">
+          <div class="message-content" [innerHTML]="formatContent(msg.content)"></div>
+          <div class="message-time">{{ msg.timestamp | date:'shortTime' }}</div>
+        </div>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="message-row assistant">
+        <div class="message-avatar"><span>🤖</span></div>
+        <div class="message-bubble assistant-bubble typing-indicator">
+          <div class="loading-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <div class="input-row">
+      <input
+        class="input topic-input"
+        type="text"
+        placeholder="Topic (e.g. Programming)"
+        [ngModel]="topic()"
+        (ngModelChange)="topic.set($event)"
+        id="topic-input"
+      />
+      <div class="message-input-wrap">
+        <textarea
+          class="input message-input"
+          placeholder="Ask me anything..."
+          [ngModel]="message()"
+          (ngModelChange)="message.set($event)"
+          (keydown)="onKeydown($event)"
+          [disabled]="loading()"
+          rows="1"
+          id="message-input"
+        ></textarea>
+        <button
+          class="btn btn-primary send-btn"
+          (click)="sendMessage()"
+          [disabled]="loading() || !topic().trim() || !message().trim()"
+          id="send-btn"
+        >
+          @if (loading()) {
+            <div class="spinner"></div>
+          } @else {
+            <span>➤</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

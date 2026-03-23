@@ -1,0 +1,44 @@
+<nav class="sidebar" [class.collapsed]="collapsed()">
+  <!-- Header -->
+  <div class="sidebar-header">
+    @if (!collapsed()) {
+      <div class="logo">
+        <span class="logo-icon">🎓</span>
+        <span class="logo-text">Student Assistant</span>
+      </div>
+    }
+    <button class="btn-icon toggle-btn" (click)="toggleCollapsed()" [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+      @if (collapsed()) {
+        <span>☰</span>
+      } @else {
+        <span>✕</span>
+      }
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="nav-list">
+    @for (item of navItems; track item.path) {
+      <li class="nav-item">
+        <a [routerLink]="item.path"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: item.exact }"
+           class="nav-link"
+           [attr.title]="item.label">
+          <span class="nav-icon">{{ item.icon }}</span>
+          @if (!collapsed()) {
+            <span class="nav-label">{{ item.label }}</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+
+  <!-- Footer -->
+  @if (!collapsed()) {
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <span class="status-text">AI Ready</span>
+    </div>
+  }
+</nav>

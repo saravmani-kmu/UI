@@ -1,0 +1,99 @@
+<div class="topics-container">
+  <!-- Topics List Panel -->
+  <div class="topics-panel">
+    <header class="panel-header">
+      <h1>📚 Topics</h1>
+      <button class="btn btn-ghost" (click)="loadTopics()" title="Refresh">🔄</button>
+    </header>
+
+    <div class="topics-list">
+      @if (loading()) {
+        <div class="loading-center">
+          <div class="spinner"></div>
+        </div>
+      } @else if (topics().length === 0) {
+        <div class="empty-msg">
+          <p>No topics yet. Start chatting to generate notes!</p>
+        </div>
+      } @else {
+        @for (t of topics(); track t.topic) {
+          <div
+            class="topic-card glass-card"
+            [class.selected]="selectedTopic() === t.topic"
+            (click)="selectTopic(t.topic)"
+          >
+            <span class="topic-name">{{ t.topic }}</span>
+            <span class="badge">{{ t.note_count }} notes</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Notes Panel -->
+  <div class="notes-panel">
+    @if (selectedTopic()) {
+      <header class="notes-header">
+        <div>
+          <h2>{{ selectedTopic() }}</h2>
+          <span class="notes-meta">{{ notes().length }} notes</span>
+        </div>
+        <div class="search-bar">
+          <input
+            class="input"
+            type="text"
+            placeholder="Semantic search..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            (keydown)="onSearchKeydown($event)"
+            id="topic-search"
+          />
+          @if (searchQuery()) {
+            <button class="btn btn-ghost" (click)="clearSearch()">✕</button>
+          }
+          <button
+            class="btn btn-primary"
+            (click)="searchNotes()"
+            [disabled]="!searchQuery().trim() || searching()"
+          >
+            @if (searching()) {
+              <div class="spinner" style="width:16px;height:16px"></div>
+            } @else {
+              🔍 Search
+            }
+          </button>
+        </div>
+      </header>
+
+      <div class="notes-list">
+        @if (notesLoading()) {
+          <div class="loading-center">
+            <div class="spinner"></div>
+          </div>
+        } @else if (notes().length === 0) {
+          <div class="empty-msg">
+            <p>No notes found for this topic.</p>
+          </div>
+        } @else {
+          @for (note of notes(); track note.note_id) {
+            <div class="note-card glass-card animate-fade-in-up">
+              <div class="note-header">
+                <span class="note-id" title="{{ note.note_id }}">
+                  {{ note.note_id.substring(0, 8) }}…
+                </span>
+                <span class="note-date">{{ note.created_at }}</span>
+              </div>
+              <div class="note-content">{{ note.content }}</div>
+            </div>
+          }
+        }
+      </div>
+    } @else {
+      <div class="empty-detail animate-fade-in">
+        <div class="empty-icon">📚</div>
+        <h2>Explore Topics</h2>
+        <p>Select a topic from the list to view AI-generated research notes and perform semantic search.</p>
+      </div>
+    }
+  </div>
+</div>

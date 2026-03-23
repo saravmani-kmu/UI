@@ -1,0 +1,116 @@
+<div class="sessions-container">
+  <!-- Sessions List Panel -->
+  <div class="sessions-panel">
+    <header class="panel-header">
+      <h1>📋 Sessions</h1>
+      <span class="badge">{{ sessions().length }}</span>
+    </header>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <input
+        class="input"
+        type="text"
+        placeholder="Filter by topic..."
+        [ngModel]="filterTopic()"
+        (ngModelChange)="filterTopic.set($event)"
+        (keyup.enter)="onFilterChange()"
+        id="session-filter"
+      />
+      <button class="btn btn-ghost" (click)="onFilterChange()" id="filter-btn">🔍</button>
+    </div>
+
+    <!-- Session List -->
+    <div class="sessions-list">
+      @if (loading()) {
+        <div class="loading-center">
+          <div class="spinner"></div>
+        </div>
+      } @else if (sessions().length === 0) {
+        <div class="empty-msg">
+          <p>No sessions found.</p>
+        </div>
+      } @else {
+        @for (session of sessions(); track session.session_id) {
+          <div
+            class="session-card glass-card"
+            [class.selected]="selectedSession()?.session_id === session.session_id"
+            (click)="selectSession(session)"
+          >
+            <div class="session-card-top">
+              <span class="session-topic">{{ session.topic }}</span>
+              <span class="session-count">{{ session.message_count }} msgs</span>
+            </div>
+            <div class="session-card-bottom">
+              <span class="session-date">{{ session.created_at | date:'medium' }}</span>
+              <div class="session-actions">
+                <button
+                  class="btn btn-icon btn-ghost"
+                  title="Summarize"
+                  (click)="summarizeSession(session.session_id, $event)"
+                  [disabled]="summarizing() === session.session_id"
+                >
+                  @if (summarizing() === session.session_id) {
+                    <div class="spinner" style="width:14px;height:14px"></div>
+                  } @else {
+                    📝
+                  }
+                </button>
+                <button
+                  class="btn btn-icon btn-danger"
+                  title="Delete"
+                  (click)="deleteSession(session.session_id, $event)"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Session Detail Panel -->
+  <div class="detail-panel">
+    @if (detailLoading()) {
+      <div class="loading-center">
+        <div class="spinner"></div>
+      </div>
+    } @else if (selectedSession()) {
+      <header class="detail-header">
+        <div>
+          <h2>{{ selectedSession()!.topic }}</h2>
+          <span class="detail-meta">
+            {{ selectedSession()!.messages.length }} messages · {{ selectedSession()!.created_at | date:'medium' }}
+          </span>
+        </div>
+        <button class="btn btn-primary" (click)="continueInChat(selectedSession()!)">
+          💬 Continue in Chat
+        </button>
+      </header>
+
+      <div class="detail-messages">
+        @for (msg of selectedSession()!.messages; track $index) {
+          <div class="detail-msg" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+            <div class="detail-msg-role">
+              @if (msg.role === 'user') {
+                👤 You
+              } @else {
+                🤖 Assistant
+              }
+              <span class="detail-msg-time">{{ msg.timestamp | date:'shortTime' }}</span>
+            </div>
+            <div class="detail-msg-content">{{ msg.content }}</div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-detail animate-fade-in">
+        <div class="empty-icon">📋</div>
+        <h2>Select a Session</h2>
+        <p>Click on a session from the list to view its messages.</p>
+      </div>
+    }
+  </div>
+</div>
